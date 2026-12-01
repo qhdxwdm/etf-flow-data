@@ -1,0 +1,75 @@
+name: Daily A-Share ETF Capital Flow Fetch
+
+on:
+  schedule:
+    # 北京时间 21:30 (UTC 13:30) 周一至周五：抓取当日初版数据（净值未披露时收盘价估算）
+    - cron: '30 13 * * 1-5'
+    # 北京时间 09:00 (UTC 01:00) 周一至周五：次日晨间最终份额与正式单位净值幂等覆盖更新
+    - cron: '0 1 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: '可选：指定补抓日期 (YYYY-MM-DD)，留空则按当前时间自动判断'
+        required: false
+        default: ''
+      backfill_days:
+        description: '可选：批量回溯最近 N 个交易日（如首次部署可填 5 或 10）'
+        required: false
+        default: '0'
+      force:
+        description: '忽略交易日历强行执行'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch ETF capital flow & generate static JSON
+        env:
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days }}
+          FORCE_RUN: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=()
+          if [ -n "$TARGET_DATE" ]; then
+            ARGS+=(--date "$TARGET_DATE")
+          elif [ -n "$BACKFILL_DAYS" ] && [ "$BACKFILL_DAYS" != "0" ]; then
+            ARGS+=(--backfill "$BACKFILL_DAYS")
+          fi
+          if [ "$FORCE_RUN" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          python scripts/fetch_etf_flow.py "${ARGS[@]}"
+
+      - name: Commit and push updated static JSON to docs/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          if git diff --cached --quiet; then
+            echo "No changes in docs/, skipping commit."
+          else
+            git commit -m "data: update ETF capital flow ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
