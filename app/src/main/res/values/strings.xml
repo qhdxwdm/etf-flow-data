@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">ETF资金流</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">总览</string>
+    <string name="nav_categories">分类看板</string>
+    <string name="nav_watchlist">自选设置</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_refresh">手动刷新</string>
+    <string name="action_prev_day">前一交易日</string>
+    <string name="action_next_day">后一交易日</string>
+    <string name="action_back">返回</string>
+    <string name="action_star">加入自选</string>
+    <string name="action_unstar">取消自选</string>
+    <string name="action_close">关闭</string>
+    <string name="action_confirm">确认</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_expand">展开明细</string>
+    <string name="action_collapse">收起明细</string>
+
+    <!-- Status Badges -->
+    <string name="status_exact">精确净值</string>
+    <string name="status_estimated">收盘估算</string>
+    <string name="status_split_adjusted">折算还原</string>
+    <string name="source_demo">演示数据</string>
+    <string name="source_remote">云端同步</string>
+
+    <!-- Home Screen -->
+    <string name="home_broad_total">宽基 ETF 净流入</string>
+    <string name="home_sector_total">行业 ETF 净流入</string>
+    <string name="home_market_total">全池合计</string>
+    <string name="home_insights_title">自动解析 · 关键信号</string>
+    <string name="home_leaderboard_title">当日风云榜</string>
+    <string name="home_top_inflow">净流入 Top 10</string>
+    <string name="home_top_outflow">净流出 Top 10</string>
+    <string name="home_pick_date_title">选择历史交易日</string>
+
+    <!-- Categories Screen -->
+    <string name="category_broad">宽基 ETF</string>
+    <string name="category_sector">行业 / 主题</string>
+    <string name="search_etf_hint">搜索代码、名称或跟踪赛道…</string>
+    <string name="period_1d">单日</string>
+    <string name="period_5d">近5日</string>
+    <string name="period_10d">近10日</string>
+    <string name="period_20d">近20日</string>
+    <string name="period_60d">近60日</string>
+    <string name="view_track_detail">赛道趋势</string>
+
+    <!-- Detail Screen -->
+    <string name="detail_scale">最新规模</string>
+    <string name="detail_today_flow">当日净流入</string>
+    <string name="detail_streak">连续流向</string>
+    <string name="detail_cum_5d_20d">近5日 / 20日</string>
+    <string name="detail_chart_title">资金流向与净值双轴趋势</string>
+    <string name="detail_history_title">每日明细记录</string>
+    <string name="detail_col_date">日期</string>
+    <string name="detail_col_flow">净流入</string>
+    <string name="detail_col_share_chg">份额变动</string>
+    <string name="detail_col_nav">净值/涨幅</string>
+
+    <!-- Watchlist & Settings Screen -->
+    <string name="watchlist_section_title">自选置顶</string>
+    <string name="watchlist_add">管理自选</string>
+    <string name="watchlist_empty_tip">暂无自选 ETF，点击右上角添加重点关注标的</string>
+    <string name="settings_datasource_title">云端数据源与自动解析</string>
+    <string name="settings_url_label">GitHub Pages 数据源地址</string>
+    <string name="settings_url_hint">https://username.github.io/etf-flow-data/</string>
+    <string name="settings_sync_remote">保存并同步云端</string>
+    <string name="settings_import_json">解析导入 JSON</string>
+    <string name="settings_reset_demo">恢复内置演示数据</string>
+    <string name="settings_export_title">本地离线缓存与导出</string>
+    <string name="settings_export_csv">导出历史记录为 CSV 并分享</string>
+    <string name="settings_theme_title">显示模式</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+</resources>

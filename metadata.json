@@ -1,0 +1,6 @@
+{
+  "name": "ETF资金流",
+  "description": "A股主流宽基及行业ETF每日真实申赎资金净流入追踪、自动解析与背离信号复盘工具",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

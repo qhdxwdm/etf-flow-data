@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left green outflow bar -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M29,56 L39,56 L39,77 L29,77 Z" />
+    <!-- Middle crimson inflow bar -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M45,44 L55,44 L55,77 L45,77 Z" />
+    <!-- Right tall bright crimson inflow bar -->
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M61,32 L71,32 L71,77 L61,77 Z" />
+    <!-- Ascending gold NAV trend pulse line -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M27,48 L43,40 L56,46 L76,28"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FBBF24"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Trend peak dot -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M76,28 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+    <!-- Baseline -->
+    <path
+        android:fillColor="#334155"
+        android:pathData="M25,77 L83,77 L83,80 L25,80 Z" />
+</vector>
