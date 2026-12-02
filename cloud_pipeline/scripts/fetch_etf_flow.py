@@ -252,11 +252,18 @@ def fetch_spot_snapshot() -> Dict[str, Dict[str, float]]:
             code = str(row.get("代码", "")).strip()
             if not code:
                 continue
-            close_price = _safe_float(row.get("最新价"))
+            close_price = _safe_float(row.get("最新价")) or _safe_float(row.get("昨收"))
             pct_change = _safe_float(row.get("涨跌幅"))
-            # 最新份额 / 基金份额 (份 -> 万份)
             raw_shares = _safe_float(row.get("最新份额")) or _safe_float(row.get("流通份额"))
-            shares_wan = (raw_shares / 10000.0) if (raw_shares and raw_shares > 5_000_000) else raw_shares
+            if raw_shares and raw_shares > 0:
+                shares_wan = (raw_shares / 10000.0) if raw_shares > 5_000_000 else raw_shares
+            else:
+                # Fallback: derive shares (万份) from market cap (元) / price
+                mkt_cap = _safe_float(row.get("总市值")) or _safe_float(row.get("流通市值"))
+                if mkt_cap and mkt_cap > 0 and close_price and close_price > 0:
+                    shares_wan = (mkt_cap / close_price) / 10000.0
+                else:
+                    shares_wan = 0.0
             spot_map[code] = {
                 "close": close_price or 0.0,
                 "pct_change": pct_change or 0.0,
@@ -418,20 +425,20 @@ def collect_for_date(
     trade_date: str,
     pool: List[Dict[str, Any]],
     spot_map: Dict[str, Dict[str, float]],
+    allow_spot_fallback: bool = False,
 ) -> Optional[Path]:
     logger.info("=== Collecting ETF capital flow for %s ===", trade_date)
     sse_shares = fetch_sse_shares(trade_date)
     szse_shares = fetch_szse_shares(trade_date)
     prev_records = load_previous_day_records(trade_date)
 
-    today_str = now_bj().strftime("%Y-%m-%d")
     items: List[Dict[str, Any]] = []
     skipped = 0
 
     for etf in pool:
         code = etf["code"]
         market = etf["market"]
-        spot_info = spot_map.get(code) if trade_date == today_str else None
+        spot_info = spot_map.get(code) if allow_spot_fallback else None
 
         # 1. Resolve shares (万份)
         shares_wan: Optional[float] = None
@@ -483,7 +490,7 @@ def collect_for_date(
     out_path = DAILY_DIR / f"{trade_date}.json"
     with out_path.open("w", encoding="utf-8") as f:
         json.dump(daily_payload, f, ensure_ascii=False, separators=(",", ":"))
-    logger.info("Saved %s (%d items, %d skipped)", out_path.relative_to(ROOT_DIR), len(items), skipped)
+    logger.info("Saved %s (%d items, %d skipped)", out_path, len(items), skipped)
     return out_path
 
 
@@ -537,9 +544,10 @@ def rebuild_summary_and_meta(pool: List[Dict[str, Any]]) -> None:
         json.dump(meta_payload, f, ensure_ascii=False, indent=2)
 
     logger.info(
-        "Rebuilt meta.json (%d dates) and recent_60d.json (%d days)",
+        "Rebuilt meta.json (%d dates) and recent_60d.json (%d days) in %s",
         len(available_dates),
         len(recent_days),
+        DOCS_DIR,
     )
 
 
@@ -559,11 +567,19 @@ def _safe_float(value: Any) -> Optional[float]:
 
 
 def main() -> None:
+    global DOCS_DIR, DAILY_DIR, SUMMARY_DIR
+
     parser = argparse.ArgumentParser(description="Fetch daily A-share ETF capital flow JSONs")
     parser.add_argument("--date", type=str, default=None, help="Specific trading date YYYY-MM-DD")
     parser.add_argument("--backfill", type=int, default=0, help="Backfill recent N trading days")
+    parser.add_argument("--docs-dir", type=str, default=None, help="Output docs directory path")
     parser.add_argument("--force", action="store_true", help="Run even if date is not in trade calendar")
     args = parser.parse_args()
+
+    if args.docs_dir:
+        DOCS_DIR = Path(args.docs_dir).resolve()
+        DAILY_DIR = DOCS_DIR / "daily"
+        SUMMARY_DIR = DOCS_DIR / "summary"
 
     pool = load_etf_pool()
     calendar = get_trading_dates_list()
@@ -578,13 +594,21 @@ def main() -> None:
         logger.info("Nothing to fetch. Exiting.")
         return
 
+    today_str = now_bj().strftime("%Y-%m-%d")
+    valid_past = [d for d in calendar if d <= today_str]
+    latest_market_date = valid_past[-1] if valid_past else today_str
+
     spot_map = fetch_spot_snapshot()
     any_written = False
     for d in target_dates:
-        if collect_for_date(d, pool, spot_map) is not None:
+        allow_spot = (d == latest_market_date) or (d == target_dates[-1] and len(target_dates) == 1)
+        if collect_for_date(d, pool, spot_map, allow_spot_fallback=allow_spot) is not None:
             any_written = True
 
     if any_written or (DAILY_DIR.exists() and any(DAILY_DIR.glob("*.json"))):
+        rebuild_summary_and_meta(pool)
+    else:
+        # Ensure meta.json exists at least with etf_pool so endpoint is verifiable
         rebuild_summary_and_meta(pool)
 
 
